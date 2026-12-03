@@ -15,6 +15,8 @@ tools/sync.py               pull the workbook from its share link, then build
 tools/build.py              workbook -> CSVs, data/roadmap.json + baked-in data in gantt.html
 posters/                    A3 theme posters for the Federation Day, read data/roadmap.json
 survey/                     online follow-up of the posters: who can help with which activity
+contributions/              overview of the survey answers for theme leads and the steering group:
+                            open the Excel answers in the browser (personal data, never in this repository)
 tools/seed_workbook.py      recreates the workbook from scratch (destructive)
 tools/seed_data.py          the content transcribed from the DURF deck
 ```
