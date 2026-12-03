@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" data-accent="blue">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DURF in-kind contributions: overview</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="For DURF theme leads, the project lead and the steering group: open the survey answers (Excel) in the browser and see who at which institution helps with which activity.">
+<!--
+  Overview of the answers to the survey "Your in-kind contribution: who does what?" (../survey/).
+  The answers contain personal data (names, roles, email addresses), so they are never stored in
+  this repository: the Excel files are opened in the browser and read there. Nothing is uploaded.
+  Activities and contributions come from the roadmap (../data/roadmap.json), as in the chart.
+-->
+<link rel="icon" type="image/svg+xml" href="https://durf-project.github.io/durf-design-system/assets/favicon.svg">
+<link rel="stylesheet" href="https://durf-project.github.io/durf-design-system/lib/oat.min.css">
+<link rel="stylesheet" href="https://durf-project.github.io/durf-design-system/durf.css">
+<script src="https://durf-project.github.io/durf-design-system/durf-nav.js"></script>
+<style>
+  main { padding-block: 1.5rem 5rem; }
+  .drop { border: 2px dashed var(--input); border-radius: .75rem; padding: 1.5rem 1rem; text-align: center; background: var(--card); cursor: pointer; display: block; }
+  .drop.over { border-color: var(--primary); }
+  .drop p { margin: .2rem 0; }
+  .files { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0; }
+  .files .durf-tag { font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+  .bar .spacer { flex: 1; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--border); margin: 1.5rem 0 1rem; }
+  .tabs button { border-radius: .5rem .5rem 0 0; border-bottom: none; }
+  .tabs button[aria-selected="true"] { background: var(--card); border-color: var(--border); font-weight: 700; }
+  .tabs button[aria-selected="false"] { background: transparent; border-color: transparent; color: var(--muted-foreground); }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1rem; }
+  .chips button { border-radius: 999px; }
+  .chips button[aria-pressed="true"] { background: var(--theme-color, var(--primary)); color: var(--theme-on, var(--primary-foreground)); border-color: transparent; }
+  .theme { margin: 1.5rem 0 2.25rem; }
+  .theme > header { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; border-bottom: 3px solid var(--theme-color); padding-bottom: .4rem; margin-bottom: .75rem; }
+  .theme > header h2 { margin: 0; font-size: 1.25rem; }
+  .theme > header .durf-piece { --durf-piece-size: 1.75rem; }
+  .theme > header .meta { color: var(--muted-foreground); font-size: .875rem; }
+  .act { margin: 0 0 1rem; }
+  .act > summary { cursor: pointer; display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .act > summary .code { font-family: var(--font-heading); font-weight: 900; color: var(--theme-ink); }
+  .act > summary .name { font-weight: 700; flex: 1 1 20rem; }
+  .act > summary .when { color: var(--muted-foreground); font-size: .8125rem; }
+  .cov { font-size: .75rem; font-weight: 700; padding: .05rem .5rem; border-radius: 999px; white-space: nowrap; }
+  .cov.none { background: color-mix(in srgb, var(--chart-bad) 16%, transparent); color: var(--danger); }
+  .cov.some { background: color-mix(in srgb, var(--chart-good) 16%, transparent); color: var(--success); }
+  .ask { margin: .75rem 0 0; padding-left: .75rem; border-left: 3px solid var(--border); }
+  .ask .head { font-size: .875rem; }
+  .ask .lvl { font-size: .6875rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-right: .35rem; }
+  .ask .lvl.essential { color: var(--theme-ink); }
+  .ask .lvl.optional { color: var(--muted-foreground); }
+  table.people { width: 100%; font-size: .875rem; margin-top: .35rem; }
+  table.people td, table.people th { vertical-align: top; padding: .3rem .5rem; }
+  table.people .note { color: var(--muted-foreground); font-style: italic; }
+  .empty { color: var(--muted-foreground); font-size: .875rem; margin: .3rem 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: .35rem; margin: .5rem 0 0; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .75rem; margin: 0 0 1.5rem; }
+  .bars { display: grid; gap: .35rem; margin: .5rem 0 1.5rem; }
+  .bars .row { display: grid; grid-template-columns: 13rem 1fr 7rem; gap: .75rem; align-items: center; font-size: .875rem; }
+  .bars .track { height: .8rem; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 8%, transparent); overflow: hidden; }
+  .bars .track, .bars .fill { display: block; }
+  .bars .fill { height: 100%; background: var(--bar, var(--chart-good)); }
+  .bars .v { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+  table.matrix { font-size: .8125rem; }
+  table.matrix td, table.matrix th { text-align: center; padding: .25rem .5rem; }
+  table.matrix td:first-child, table.matrix th:first-child { text-align: left; }
+  table.matrix td.z { color: var(--muted-foreground); }
+  .status-yes { color: var(--success); font-weight: 700; }
+  .status-no { color: var(--danger); font-weight: 700; }
+  .toast { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); background: var(--foreground); color: var(--background); padding: .5rem 1rem; border-radius: .5rem; font-size: .875rem; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+  .toast.on { opacity: 1; }
+  @media (max-width: 40rem) { .bars .row { grid-template-columns: 8rem 1fr 5rem; } }
+</style>
+</head>
+<body>
+
+<header class="durf-page-head compact">
+  <div class="durf-shell">
+    <h1>In-kind contributions: who does what <span class="durf-tag" data-tone="draft">For theme leads and the steering group</span></h1>
+    <p class="byline">The answers to the survey <a href="../survey/">Your in-kind contribution: who does what?</a>, per activity of the <a href="../gantt.html">roadmap</a>, per institution and per person.</p>
+  </div>
+</header>
+<div class="durf-colour-strip" aria-hidden="true"></div>
+
+<main class="durf-shell">
+  <div class="durf-callout">
+    <p><strong>Personal data stays with you.</strong> The answers contain names, roles and email addresses, so they are not on GitHub. Open the Excel files here: your browser reads them, nothing is uploaded. Get the files from the project folder on Nextcloud.</p>
+  </div>
+
+  <label class="drop" id="drop">
+    <p><strong>Drop the survey Excel files here</strong> (<code>durf-in-kind-contributions-….xlsx</code>), or click to choose them. All at once is fine.</p>
+    <p class="muted">Optional: also drop a contact list (Excel or CSV with columns for institution, name and email, for example the coordinators of the cooperation partners) to get the contacts of partners that have not answered yet.</p>
+    <input type="file" id="file" multiple accept=".xlsx,.csv" hidden>
+  </label>
+  <div class="files" id="files"></div>
+  <div class="bar" id="loaded-bar" hidden>
+    <label style="display:flex;gap:.4rem;align-items:center;font-weight:400"><input type="checkbox" id="keep"> Keep the data in this browser until I clear it</label>
+    <span class="spacer"></span>
+    <button type="button" class="outline small" id="export-all">All answers (CSV)</button>
+    <button type="button" class="outline small" id="clear-all">Clear</button>
+  </div>
+
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="activities" aria-selected="true">By activity</button>
+      <button type="button" role="tab" data-tab="institutions" aria-selected="false">By institution</button>
+      <button type="button" role="tab" data-tab="people" aria-selected="false">People</button>
+      <button type="button" role="tab" data-tab="stats" aria-selected="false">Statistics</button>
+    </div>
+    <section data-panel="activities">
+      <div class="chips" id="theme-chips"></div>
+      <div id="activities"></div>
+    </section>
+    <section data-panel="institutions" hidden><div id="institutions"></div></section>
+    <section data-panel="people" hidden><div id="people"></div></section>
+    <section data-panel="stats" hidden><div id="stats"></div></section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+/* ------------------------------------------------------------ settings */
+// The institutions of "The federation and its circles", the same list as the survey (../survey/index.html, SURVEY.institutions)
+const INSTITUTIONS = ["Erasmus University Rotterdam", "Leiden University", "Maastricht University", "Open Universiteit", "Radboud University",
+  "Tilburg University", "TU Delft", "TU Eindhoven", "University of Amsterdam", "University of Groningen", "University of Humanistic Studies",
+  "University of Twente", "Utrecht University", "VU Amsterdam", "Wageningen University & Research", "Amsterdam UMC (for the NFU)",
+  "Saxion (for the universities of applied sciences)", "KB National Library", "SURF", "OpenAIRE",
+  "Netherlands eScience Center", "DANS", "RIVM", "CWI", "Jan IngenHousz Institute", "KNAW", "NWO",
+  "Amsterdam University of Applied Sciences", "Hanze University of Applied Sciences", "Breda University of Applied Sciences",
+  "Protestant Theological University"];
+const STORE = 'durf-contributions-data';
+const RACI = ['Responsible', 'Accountable', 'Consulted', 'Informed'];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const uniq = a => [...new Set(a)];
+
+/* ------------------------------------------------------------ reading .xlsx and .csv in the browser */
+async function inflate(bytes) {
+  const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function unzip(buf) {
+  const v = new DataView(buf), u8 = new Uint8Array(buf), files = {};
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('not an .xlsx file');
+  let p = v.getUint32(eocd + 16, true);
+  const n = v.getUint16(eocd + 10, true), dec = new TextDecoder();
+  for (let k = 0; k < n; k++) {
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true);
+    const nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const name = dec.decode(u8.subarray(p + 46, p + 46 + nlen));
+    const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+    const data = u8.subarray(start, start + csize);
+    files[name] = { method, data };
+    p += 46 + nlen + xlen + clen;
+  }
+  return async name => { const f = files[name]; if (!f) return null; return dec.decode(f.method === 8 ? await inflate(f.data) : f.data); };
+}
+function colIndex(ref) { let n = 0; for (const c of ref.replace(/\d+/g, '')) n = n * 26 + c.charCodeAt(0) - 64; return n - 1; }
+async function readXlsx(file) {
+  const get = await unzip(await file.arrayBuffer());
+  const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+  const ss = await get('xl/sharedStrings.xml');
+  const shared = ss ? [...xml(ss).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')) : [];
+  // first sheet in workbook order
+  let sheetPath = 'xl/worksheets/sheet1.xml';
+  const wb = await get('xl/workbook.xml'), rels = await get('xl/_rels/workbook.xml.rels');
+  if (wb && rels) {
+    const first = xml(wb).getElementsByTagName('sheet')[0];
+    const rid = first?.getAttribute('r:id') || first?.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    const rel = [...xml(rels).getElementsByTagName('Relationship')].find(r => r.getAttribute('Id') === rid);
+    if (rel) sheetPath = 'xl/' + rel.getAttribute('Target').replace(/^\/?xl\//, '');
+  }
+  const sheet = xml(await get(sheetPath) || '');
+  const rows = [];
+  for (const r of sheet.getElementsByTagName('row')) {
+    const row = [];
+    for (const c of r.getElementsByTagName('c')) {
+      const t = c.getAttribute('t'), vEl = c.getElementsByTagName('v')[0];
+      let val = '';
+      if (t === 's') val = shared[+vEl?.textContent] ?? '';
+      else if (t === 'inlineStr') val = [...c.getElementsByTagName('t')].map(x => x.textContent).join('');
+      else val = vEl?.textContent ?? '';
+      row[colIndex(c.getAttribute('r') || '')] = val;
+    }
+    rows.push([...row].map(x => x ?? ''));
+  }
+  return rows;
+}
+function readCsv(text) {
+  const delim = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(x => x.replace(/^﻿/, '').trim()));
+}
+
+/* ------------------------------------------------------------ data */
+let ROADMAP = null;              // { themes, acts }
+let ANSWERS = [];                // one object per survey row
+let CONTACTS = [];               // { institution, name, email, role }
+let SOURCES = [];                // { name, kind, rows }
+
+function table(t) { const [h, ...rows] = t; return rows.map(r => Object.fromEntries(h.map((k, i) => [k, r[i] ?? '']))); }
+function col(o, start) { start = start.toLowerCase(); for (const k in o) if (k.toLowerCase().startsWith(start)) return o[k]; return ''; }
+function parseAsks(text) {     // the same reading of "needs: in-kind contributions" as the survey and the posters
+  const items = []; let level = '', cur = null;
+  String(text || '').split(/\n/).forEach(raw => {
+    const line = raw.replace(/\t/g, ' ').trim();
+    if (!line || /^from the position paper commitments:?$/i.test(line)) { cur = null; return; }
+    const head = /^(?:\d+\.\s*)?(?:[-*•]\s*)?(essential|optional|mandatory)(\s*\([^)]*\))?(?:\s+for [^:]+)?\s*:\s*(.*)$/i.exec(line);
+    if (head) { level = /optional/i.test(head[1]) ? 'optional' : 'essential'; const rest = head[3].trim(); if (!rest) { cur = null; return; } cur = { level, text: rest }; items.push(cur); return; }
+    if (/^[-*•]/.test(line)) { cur = { level, text: line.replace(/^[-*•]\s*/, '') }; items.push(cur); return; }
+    if (/^\d+\.\s+/.test(line)) { cur = { level, text: line.replace(/^\d+\.\s+/, '') }; items.push(cur); return; }
+    if (cur && !level) { cur.text += ' ' + line; return; }
+    cur = { level, text: line }; items.push(cur);
+  });
+  return items.map(it => { let t = it.text.replace(/^(?:\.\.\.|…)\s*/, '').replace(/^to\s+/i, '').replace(/\s*\[(during|after|both)\]\s*$/i, ''); return { level: it.level || 'essential', text: t.charAt(0).toUpperCase() + t.slice(1) }; });
+}
+async function loadRoadmap() {
+  const d = await (await fetch('../data/roadmap.json', { cache: 'no-store' })).json();
+  const settings = Object.fromEntries(table(d.Settings || [['key', 'value']]).map(s => [s.key, s.value]));
+  const themes = table(d.Themes).map(t => ({ n: +t.theme_no, name: t.name, short: t.short_name, lead: t.lead })).filter(t => t.n >= 1 && t.n <= 6);
+  const acts = table(d.Activities).map((a, i) => {
+    const m = /^\s*(\d+\.\d+)\.?\s+(.*)$/.exec(a.activity || '');
+    return { code: m ? m[1] : 't' + a.theme_no + '-' + i, name: m ? m[2] : a.activity, theme: +a.theme_no, start: +a.start_month || 1, end: +a.end_month || +a.start_month || 1, asks: parseAsks(col(a, 'needs: in-kind')) };
+  }).filter(a => a.theme >= 1 && a.theme <= 6);
+  ROADMAP = { themes, acts, start: settings.start_year_month || '2026-06' };
+}
+function monthLabel(m) {
+  const y = +ROADMAP.start.slice(0, 4), mo = +ROADMAP.start.slice(5, 7) - 1 + (m - 1);
+  return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][((mo % 12) + 12) % 12] + ' ' + (y + Math.floor(mo / 12));
+}
+
+const SURVEY_HEAD = ['Respondent (accountable)', 'Respondent institution', 'Activity code', 'Person', 'Email'];
+function addSurvey(name, rows) {
+  const head = rows[0].map(String);
+  const recs = table(rows).filter(r => r['Activity code'] || r['Person']);
+  const items = recs.map(r => ({
+    file: name, respondent: r['Respondent (accountable)'], institution: (r['Respondent institution'] || '').trim(), respondentRole: r['Respondent role'], respondentEmail: (r['Respondent email'] || '').trim(),
+    theme: +(String(r['Theme']).match(/\d+/) || [0])[0], code: String(r['Activity code'] || '').trim(), activity: r['Activity'], no: +r['Contribution no.'] || 0,
+    level: r['Level'], ask: r['In-kind contribution'], person: (r['Person'] || '').trim(), role: r['Role or position'], email: (r['Email'] || '').trim(),
+    groups: String(r['Community groups'] || '').split(/\s*,\s*/).filter(Boolean), raci: r['Involvement (RACI)'] || '', note: r['Note'], chosenFor: r['Chosen for'],
+  }));
+  // a newer file from the same respondent replaces the older one
+  const resp = uniq(items.map(i => norm(i.respondentEmail || i.respondent) + '|' + norm(i.institution)));
+  ANSWERS = ANSWERS.filter(a => !resp.includes(norm(a.respondentEmail || a.respondent) + '|' + norm(a.institution)));
+  ANSWERS.push(...items);
+  SOURCES = SOURCES.filter(s => s.name !== name); SOURCES.push({ name, kind: 'survey', rows: items.length });
+}
+function addContacts(name, rows) {
+  const head = rows[0].map(h => norm(h));
+  const find = re => head.findIndex(h => re.test(h));
+  const iInst = find(/instel|instit|organi|universit|partner/), iMail = find(/mail/), iName = find(/^(naam|name|full name|contact|person)|naam|name/), iRole = find(/rol|role|functie|position/);
+  if (iMail < 0) throw new Error('no column with email addresses');
+  const items = rows.slice(1).map(r => ({ institution: (r[iInst] || '').trim(), name: (r[iName] || '').trim(), email: (r[iMail] || '').trim(), role: iRole >= 0 ? (r[iRole] || '').trim() : '' })).filter(c => /@/.test(c.email));
+  CONTACTS = CONTACTS.filter(c => c.file !== name).concat(items.map(c => ({ ...c, file: name })));
+  SOURCES = SOURCES.filter(s => s.name !== name); SOURCES.push({ name, kind: 'contacts', rows: items.length });
+}
+async function addFile(file) {
+  let rows;
+  if (/\.csv$/i.test(file.name)) rows = readCsv(await file.text());
+  else rows = await readXlsx(file);
+  if (!rows.length) throw new Error('empty');
+  const head = rows[0].map(String);
+  if (SURVEY_HEAD.every(h => head.includes(h))) addSurvey(file.name, rows); else addContacts(file.name, rows);
+}
+
+/* matching institution names from contact lists and "Other" answers to the list */
+function canonical(name) {
+  const n = norm(name);
+  if (!n) return '';
+  const hit = INSTITUTIONS.find(i => norm(i) === n) || INSTITUTIONS.find(i => n.includes(norm(i)) || norm(i).includes(n));
+  const alias = { 'eindhoven university of technology': 'TU Eindhoven', 'delft university of technology': 'TU Delft', 'vrije universiteit amsterdam': 'VU Amsterdam',
+    'universiteit utrecht': 'Utrecht University', 'universiteit twente': 'University of Twente', 'universiteit voor humanistiek': 'University of Humanistic Studies',
+    'kb': 'KB National Library', 'koninklijke bibliotheek': 'KB National Library', 'wur': 'Wageningen University & Research', 'radboud universiteit': 'Radboud University',
+    'universiteit leiden': 'Leiden University', 'rijksuniversiteit groningen': 'University of Groningen', 'universiteit van amsterdam': 'University of Amsterdam',
+    'erasmus universiteit rotterdam': 'Erasmus University Rotterdam', 'tilburg university': 'Tilburg University', 'open university': 'Open Universiteit' };
+  return hit || alias[n] || name.trim();
+}
+
+/* ------------------------------------------------------------ copying, mail, downloads */
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800); }
+async function copy(text, what) { try { await navigator.clipboard.writeText(text); toast('Copied: ' + what); } catch { prompt('Copy:', text); } }
+function people(list) {               // unique people (by email) from answers
+  const m = new Map();
+  for (const a of list) {
+    const k = (a.email || a.person).toLowerCase();
+    if (!k) continue;
+    const p = m.get(k) || { name: a.person, email: a.email, role: a.role, institution: a.institution, groups: new Set(), raci: new Set(), acts: new Set() };
+    a.groups.forEach(g => p.groups.add(g)); if (a.raci) p.raci.add(a.raci); p.acts.add(a.code);
+    m.set(k, p);
+  }
+  return [...m.values()].sort((a, b) => a.institution.localeCompare(b.institution) || a.name.localeCompare(b.name));
+}
+const addressLine = ps => ps.filter(p => p.email).map(p => `${p.name} <${p.email}>`).join('; ');
+function tsv(ps) {
+  return ['Name\tInstitution\tRole\tEmail\tCommunity groups\tRACI\tActivities', ...ps.map(p => [p.name, p.institution, p.role, p.email, [...(p.groups || [])].join(', '), [...(p.raci || [])].join(', '), [...(p.acts || [])].sort().join(', ')].join('\t'))].join('\n');
+}
+function csvOf(head, rows) {
+  const q = v => { const s = v == null ? '' : String(v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return '﻿' + [head, ...rows].map(r => r.map(q).join(',')).join('\r\n') + '\r\n';
+}
+function download(name, text) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function mailto(ps, subject) {
+  const to = uniq(ps.map(p => p.email).filter(Boolean));
+  return `mailto:?bcc=${encodeURIComponent(to.join(','))}&subject=${encodeURIComponent(subject)}`;
+}
+// buttons that work on a group of people: data-group refers to GROUPS[id]
+const GROUPS = {}; let gid = 0;
+function groupButtons(ps, label, subject) {
+  const id = 'g' + (++gid); GROUPS[id] = { ps, label, subject };
+  if (!ps.length) return '';
+  return `<div class="actions">
+    <button type="button" class="outline small" data-copy="emails" data-group="${id}" title="Name <email>; … for the To or Bcc field">Copy ${ps.length} address${ps.length > 1 ? 'es' : ''}</button>
+    <a class="button outline small" href="${esc(mailto(ps, subject))}" title="New email with these people in Bcc">Email (Bcc)</a>
+    <button type="button" class="outline small" data-copy="table" data-group="${id}" title="A table to paste in Excel, a Nextcloud spreadsheet or an email">Copy as table</button>
+  </div>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  const g = GROUPS[b.dataset.group];
+  if (b.dataset.copy === 'emails') copy(addressLine(g.ps), `${g.ps.length} addresses (${g.label})`);
+  if (b.dataset.copy === 'table') copy(tsv(g.ps), `table of ${g.ps.length} people (${g.label})`);
+});
+
+/* ------------------------------------------------------------ views */
+let themeFilter = new Set();
+function renderActivities() {
+  const T = ROADMAP.themes;
+  $('#theme-chips').innerHTML = T.map(t => `<button type="button" class="outline small" data-theme-n="${t.n}" data-chip="${t.n}" aria-pressed="${themeFilter.has(t.n)}">${t.n} ${esc(t.short)}</button>`).join('') +
+    `<button type="button" class="outline small" data-chip="all">All themes</button>`;
+  $('#activities').innerHTML = T.filter(t => !themeFilter.size || themeFilter.has(t.n)).map(t => {
+    const acts = ROADMAP.acts.filter(a => a.theme === t.n);
+    const tAns = ANSWERS.filter(a => a.theme === t.n);
+    const tp = people(tAns);
+    return `<section class="theme" data-theme-n="${t.n}">
+      <header><span class="durf-piece" data-theme-n="${t.n}"></span><h2>Theme ${t.n} · ${esc(t.name)}</h2>
+        <span class="meta">lead: ${esc(t.lead || '–')} · ${tp.length} people from ${uniq(tAns.map(a => a.institution)).length} institutions</span></header>
+      ${groupButtons(tp, 'theme ' + t.n, `DURF theme ${t.n} ${t.short}: your in-kind contribution`)}
+      ${acts.map(a => {
+        const aAns = tAns.filter(x => x.code === a.code);
+        const insts = uniq(aAns.map(x => x.institution));
+        const ap = people(aAns);
+        return `<details class="act durf-card" ${aAns.length ? 'open' : ''}>
+          <summary><span class="code">${esc(a.code)}</span><span class="name">${esc(a.name)}</span>
+            <span class="when">${esc(monthLabel(a.start))} – ${esc(monthLabel(a.end))}</span>
+            <span class="cov ${insts.length ? 'some' : 'none'}">${insts.length ? insts.length + ' institution' + (insts.length > 1 ? 's' : '') + ', ' + ap.length + ' ' + (ap.length > 1 ? 'people' : 'person') : 'nobody yet'}</span></summary>
+          ${groupButtons(ap, 'activity ' + a.code, `DURF ${a.code} ${a.name}`)}
+          ${(a.asks.length ? a.asks : [{ level: '', text: '(no contributions listed in the roadmap)' }]).map((k, i) => {
+            const rows = aAns.filter(x => x.no === i + 1);
+            return `<div class="ask"><div class="head"><span class="lvl ${k.level}">${esc(k.level || '')}</span>${i + 1}. ${esc(k.text)}</div>
+              ${rows.length ? `<table class="people"><thead><tr><th>Institution</th><th>Person</th><th>Role</th><th>RACI</th><th>Community groups</th><th>Email</th></tr></thead><tbody>
+                ${rows.map(r => `<tr><td>${esc(r.institution)}</td><td>${esc(r.person)}</td><td>${esc(r.role)}</td><td>${esc(r.raci || '–')}</td><td>${esc(r.groups.join(', '))}</td><td><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td></tr>
+                  ${r.note ? `<tr><td></td><td colspan="5" class="note">“${esc(r.note)}”</td></tr>` : ''}`).join('')}</tbody></table>` : '<p class="empty">Nobody yet.</p>'}</div>`;
+          }).join('')}
+        </details>`;
+      }).join('')}
+    </section>`;
+  }).join('');
+}
+$('#theme-chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-chip]'); if (!b) return;
+  if (b.dataset.chip === 'all') themeFilter.clear();
+  else { const n = +b.dataset.chip; themeFilter.has(n) ? themeFilter.delete(n) : themeFilter.add(n); }
+  renderActivities();
+});
+
+function institutionStatus() {
+  const answered = new Map();
+  for (const a of ANSWERS) {
+    const k = canonical(a.institution);
+    const s = answered.get(k) || { institution: k, respondents: new Map(), rows: [] };
+    s.respondents.set(a.respondentEmail || a.respondent, { name: a.respondent, email: a.respondentEmail, role: a.respondentRole, institution: k });
+    s.rows.push(a); answered.set(k, s);
+  }
+  const all = uniq([...INSTITUTIONS, ...answered.keys()]);
+  return all.map(i => {
+    const s = answered.get(i);
+    const contacts = CONTACTS.filter(c => canonical(c.institution) === i).map(c => ({ ...c, institution: i }));
+    return { institution: i, listed: INSTITUTIONS.includes(i), answered: !!s, rows: s?.rows || [], respondents: s ? [...s.respondents.values()] : [], contacts };
+  });
+}
+function renderInstitutions() {
+  const st = institutionStatus();
+  const missing = st.filter(s => !s.answered && s.listed);
+  const missingContacts = missing.flatMap(s => s.contacts);
+  const done = st.filter(s => s.answered);
+  $('#institutions').innerHTML = `
+    <h2>Not answered yet (${missing.length} of ${INSTITUTIONS.length})</h2>
+    ${CONTACTS.length ? groupButtons(missingContacts, 'not answered yet', 'DURF: your in-kind contribution, who does what?') : '<p class="muted">Drop a contact list above to get the contacts of these institutions.</p>'}
+    <table class="people"><thead><tr><th>Institution</th><th>Contacts${CONTACTS.length ? '' : ' (from a contact list)'}</th></tr></thead><tbody>
+      ${missing.map(s => `<tr><td class="status-no">${esc(s.institution)}</td><td>${s.contacts.length ? s.contacts.map(c => `${esc(c.name)}${c.role ? ' <span class="muted">(' + esc(c.role) + ')</span>' : ''} <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`).join('<br>') : '<span class="muted">–</span>'}</td></tr>`).join('')}
+    </tbody></table>
+    <h2 style="margin-top:2rem">Answered (${done.length})</h2>
+    ${groupButtons(done.flatMap(s => s.respondents), 'respondents', 'DURF: thank you for your answers')}
+    <table class="people"><thead><tr><th>Institution</th><th>Respondent (accountable)</th><th>People</th><th>Activities</th><th>Essential contributions</th><th>Themes</th></tr></thead><tbody>
+      ${done.map(s => {
+        const ess = uniq(s.rows.filter(r => r.level === 'essential').map(r => r.code + '#' + r.no)).length;
+        const themes = uniq(s.rows.map(r => r.theme)).sort().map(n => `<span class="durf-tag" data-theme-n="${n}">${n}</span>`).join(' ');
+        return `<tr><td class="status-yes">${esc(s.institution)}${s.listed ? '' : ' <span class="muted">(not in the list)</span>'}</td>
+          <td>${s.respondents.map(r => `${esc(r.name)} <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`).join('<br>')}</td>
+          <td>${people(s.rows).length}</td><td>${uniq(s.rows.map(r => r.code)).length}</td><td>${ess}</td><td>${themes}</td></tr>`;
+      }).join('')}
+    </tbody></table>`;
+}
+
+function renderPeople() {
+  const ps = people(ANSWERS);
+  $('#people').innerHTML = `${groupButtons(ps, 'everyone', 'DURF')}
+    <table class="people"><thead><tr><th>Name</th><th>Institution</th><th>Role</th><th>Email</th><th>Community groups</th><th>RACI</th><th>Activities</th></tr></thead><tbody>
+    ${ps.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.institution)}</td><td>${esc(p.role)}</td><td><a href="mailto:${esc(p.email)}">${esc(p.email)}</a></td>
+      <td>${esc([...p.groups].join(', '))}</td><td>${esc([...p.raci].join(', ') || '–')}</td><td>${esc([...p.acts].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).join(', '))}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+function bars(rows, max, color) {
+  return `<div class="bars">${rows.map(r => `<div class="row"><span>${r.label}</span><span class="track"><span class="fill" style="width:${max ? Math.round(100 * r.value / max) : 0}%;--bar:${r.color || color}"></span></span><span class="v">${r.text ?? r.value}</span></div>`).join('')}</div>`;
+}
+function renderStats() {
+  const st = institutionStatus();
+  const answered = st.filter(s => s.answered && s.listed).length;
+  const ps = people(ANSWERS);
+  const allAsks = ROADMAP.acts.flatMap(a => a.asks.map((k, i) => ({ code: a.code, no: i + 1, level: k.level, theme: a.theme })));
+  const covered = k => ANSWERS.some(x => x.code === k.code && x.no === k.no);
+  const ess = allAsks.filter(k => k.level === 'essential'), essCov = ess.filter(covered).length;
+  const actsCov = ROADMAP.acts.filter(a => ANSWERS.some(x => x.code === a.code)).length;
+  const raci = Object.fromEntries([...RACI, ''].map(r => [r, ANSWERS.filter(a => (a.raci || '') === r).length]));
+  const groups = {}; for (const p of ps) for (const g of p.groups) groups[g] = (groups[g] || 0) + 1;
+  const gaps = ROADMAP.acts.filter(a => a.asks.some(k => k.level === 'essential') && !ANSWERS.some(x => x.code === a.code));
+  const done = st.filter(s => s.answered);
+  $('#stats').innerHTML = `
+    <div class="kpis">
+      <div class="durf-kpi"><div class="value">${answered} / ${INSTITUTIONS.length}</div><div class="label">institutions have answered</div></div>
+      <div class="durf-kpi"><div class="value">${ps.length}</div><div class="label">people named</div></div>
+      <div class="durf-kpi"><div class="value">${actsCov} / ${ROADMAP.acts.length}</div><div class="label">activities with at least one person</div></div>
+      <div class="durf-kpi"><div class="value">${essCov} / ${ess.length}</div><div class="label">essential contributions with at least one institution</div></div>
+      <div class="durf-kpi"><div class="value">${ANSWERS.length}</div><div class="label">contribution × person answers</div></div>
+    </div>
+    <h2>Per theme: essential contributions with at least one institution</h2>
+    ${bars(ROADMAP.themes.map(t => { const e = ess.filter(k => k.theme === t.n), c = e.filter(covered).length; return { label: `${t.n} ${esc(t.short)}`, value: e.length ? c / e.length : 0, text: `${c} / ${e.length}`, color: `var(--durf-theme-${t.n})` }; }), 1)}
+    <h2>Per theme: institutions and people</h2>
+    ${bars(ROADMAP.themes.map(t => { const a = ANSWERS.filter(x => x.theme === t.n); const n = uniq(a.map(x => x.institution)).length; return { label: `${t.n} ${esc(t.short)}`, value: n, text: `${n} inst. · ${people(a).length} people`, color: `var(--durf-theme-${t.n})` }; }), Math.max(1, answered))}
+    <h2>Institution × theme <span class="muted" style="font-weight:400;font-size:.875rem">(number of contributions)</span></h2>
+    <div style="overflow-x:auto"><table class="matrix"><thead><tr><th>Institution</th>${ROADMAP.themes.map(t => `<th><span class="durf-tag" data-theme-n="${t.n}">${t.n}</span></th>`).join('')}<th>Total</th></tr></thead><tbody>
+      ${done.map(s => `<tr><td>${esc(s.institution)}</td>${ROADMAP.themes.map(t => { const n = uniq(s.rows.filter(r => r.theme === t.n).map(r => r.code + '#' + r.no)).length; return `<td class="${n ? '' : 'z'}">${n || '·'}</td>`; }).join('')}<td><strong>${uniq(s.rows.map(r => r.code + '#' + r.no)).length}</strong></td></tr>`).join('')}
+    </tbody></table></div>
+    <h2 style="margin-top:1.5rem">Involvement (RACI)</h2>
+    ${bars([...RACI, ''].filter(r => raci[r] || r).map(r => ({ label: r || 'not filled in', value: raci[r], color: r ? 'var(--accent-solid)' : 'var(--chart-none, #999)' })), Math.max(...Object.values(raci), 1))}
+    <h2>Community groups <span class="muted" style="font-weight:400;font-size:.875rem">(people)</span></h2>
+    ${Object.keys(groups).length ? bars(Object.entries(groups).sort((a, b) => b[1] - a[1]).map(([g, n]) => ({ label: esc(g), value: n, color: 'var(--accent-solid)' })), Math.max(...Object.values(groups))) : '<p class="muted">None given.</p>'}
+    <h2>Activities with essential contributions and nobody yet (${gaps.length})</h2>
+    <ul>${gaps.map(a => `<li><span class="durf-tag" data-theme-n="${a.theme}">${esc(a.code)}</span> ${esc(a.name)} <span class="muted">(${esc(monthLabel(a.start))} – ${esc(monthLabel(a.end))})</span></li>`).join('') || '<li>None.</li>'}</ul>
+    <div class="actions"><button type="button" class="outline small" id="copy-summary">Copy summary for the steering group</button></div>`;
+  $('#copy-summary').addEventListener('click', () => copy([
+    `DURF in-kind contributions, status ${new Date().toLocaleDateString('en-GB')}`,
+    `- Institutions answered: ${answered} of ${INSTITUTIONS.length} (${done.map(s => s.institution).join(', ')})`,
+    `- People named: ${ps.length}`,
+    `- Activities with at least one person: ${actsCov} of ${ROADMAP.acts.length}`,
+    `- Essential contributions with at least one institution: ${essCov} of ${ess.length}`,
+    ...ROADMAP.themes.map(t => { const e = ess.filter(k => k.theme === t.n); return `  - Theme ${t.n} ${t.short}: ${e.filter(covered).length} of ${e.length}`; }),
+    `- Activities with essential contributions and nobody yet: ${gaps.map(a => a.code).join(', ') || 'none'}`,
+    `- Not answered yet: ${st.filter(s => !s.answered && s.listed).map(s => s.institution).join(', ')}`,
+  ].join('\n'), 'summary'));
+}
+
+function renderAll() {
+  $('#files').innerHTML = SOURCES.map(s => `<span class="durf-tag" data-tone="${s.kind === 'survey' ? 'good' : ''}">${esc(s.name)} · ${s.kind === 'survey' ? s.rows + ' answers' : s.rows + ' contacts'}</span>`).join('');
+  $('#loaded-bar').hidden = !SOURCES.length;
+  $('#app').hidden = !ANSWERS.length && !CONTACTS.length;
+  if ($('#app').hidden || !ROADMAP) return;
+  Object.keys(GROUPS).forEach(k => delete GROUPS[k]);
+  renderActivities(); renderInstitutions(); renderPeople(); renderStats();
+}
+
+/* ------------------------------------------------------------ events and storage */
+$$('.tabs button').forEach(b => b.addEventListener('click', () => {
+  $$('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  $$('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+}));
+function persist() {
+  try {
+    if ($('#keep').checked) localStorage.setItem(STORE, JSON.stringify({ ANSWERS, CONTACTS, SOURCES }));
+    else localStorage.removeItem(STORE);
+  } catch { /* storage blocked */ }
+}
+async function handle(list) {
+  for (const f of list) {
+    try { await addFile(f); } catch (e) { console.error(f.name, e); toast(`${f.name}: ${e.message}`); }
+  }
+  persist(); renderAll();
+}
+const drop = $('#drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handle([...e.dataTransfer.files]); });
+$('#file').addEventListener('change', e => { handle([...e.target.files]); e.target.value = ''; });
+$('#keep').addEventListener('change', persist);
+$('#clear-all').addEventListener('click', () => { ANSWERS = []; CONTACTS = []; SOURCES = []; $('#keep').checked = false; persist(); renderAll(); });
+$('#export-all').addEventListener('click', () => download(`durf-in-kind-contributions-all-${new Date().toISOString().slice(0, 10)}.csv`, csvOf(
+  ['Institution', 'Respondent', 'Respondent email', 'Theme', 'Activity code', 'Activity', 'Contribution no.', 'Level', 'In-kind contribution', 'Person', 'Role', 'Email', 'Community groups', 'RACI', 'Note', 'File'],
+  ANSWERS.map(a => [a.institution, a.respondent, a.respondentEmail, a.theme, a.code, a.activity, a.no, a.level, a.ask, a.person, a.role, a.email, a.groups.join(', '), a.raci, a.note, a.file]))));
+
+try {
+  const s = JSON.parse(localStorage.getItem(STORE) || 'null');
+  if (s) { ({ ANSWERS, CONTACTS, SOURCES } = s); $('#keep').checked = true; }
+} catch { /* nothing stored */ }
+loadRoadmap().then(renderAll).catch(e => toast('Could not load the roadmap: ' + e.message));
+</script>
+</body>
+</html>
